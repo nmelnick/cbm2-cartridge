@@ -16,7 +16,6 @@
 .include "include/iodef610.inc"        ; I/O
 .include "include/kernal.inc"
 
-
 ; --------------------------------------------------------
 ; Cold start
 ; --------------------------------------------------------
@@ -83,7 +82,7 @@ Do_MyInit:
 
 Do_InitW:
         jsr Do_MyInit
-        jmp $8003        
+        jmp $8003
 
 Do_Init:
         sei
@@ -103,7 +102,7 @@ Do_Init2:
         bit $8001
         bpl Init128
         jmp Init256
-        
+
 ; --------------------------------------------------------
 ; Initialize BASIC 128
 ; --------------------------------------------------------
@@ -149,12 +148,12 @@ Init128l3:
         sta BellMode
         lda #<Line1Banner
         ldx #>Line1Banner
-        jsr BASICBanner        
+        jsr BASICBanner
         lda #<Init128Banner
         ldx #>Init128banner
-        jsr BASICBanner        
+        jsr BASICBanner
         jsr RamBanner
-        jsr $8a2b 
+        jsr $8a2b
         ldx #$cc
         ldy #$bb
         jsr $ff6f
@@ -220,12 +219,12 @@ Init256l3:
         sta BellMode
         lda #<Line1Banner
         ldx #>Line1Banner
-        jsr BASICBanner        
+        jsr BASICBanner
         lda #<Init256Banner
         ldx #>Init256banner
-        jsr BASICBanner        
+        jsr BASICBanner
         jsr RamBanner
-        jsr $8a12 
+        jsr $8a12
         ldx #$39
         ldy #$bb
         jsr $ff6f
@@ -252,7 +251,7 @@ Init128Banner:
 Init256Banner:
         .byte "*** COMMODORE BASIC 256, V4.0 ***                                               "
         .byte 0
-        
+
 ; --------------------------------------------------------
 ; Fast RAM initialization & test
 ; --------------------------------------------------------
@@ -293,7 +292,7 @@ LFAAB:
         dey
         lda     (SaveAdrLow),y
         cmp     #$55
-        bne     LFAD7           
+        bne     LFAD7
         iny
         lda     (SaveAdrLow),y
         cmp     #$AA
@@ -334,7 +333,7 @@ BASICBanner:
         stx $025c
         bit $8001
         bpl BasicBanner1
-        jmp $a33b        
+        jmp $a33b
 BasicBanner1:
         jmp $a3cf
 
@@ -342,7 +341,7 @@ RamBanner:
         bne RamBanner1
         lda #<EmptyLine
         ldx #>EmptyLine
-        jsr BASICBanner        
+        jsr BASICBanner
 RamBanner1:
 .ifdef ORG2000
         jsr Check4000
@@ -358,17 +357,17 @@ Has4000:
         pha
         lda #<BannerCart
         ldx #>BannerCart
-        jsr BASICBanner        
+        jsr BASICBanner
         pla
         jsr BSOUT
         lda #<BannerCart2
         ldx #>BannerCart2
-        jsr BASICBanner                
+        jsr BASICBanner
 RamBanner2:
 .endif
         lda #<HelpMessage
         ldx #>HelpMessage
-        jsr BASICBanner        
+        jsr BASICBanner
         lda SysMemTop+2
         asl a
         asl a
@@ -378,7 +377,7 @@ RamBanner2:
         jsr BASICBanner
         lda #<RamMessage2
         ldx #>RamMessage2
-        jmp BASICBanner        
+        jmp BASICBanner
 
 RamMessage2:
         .byte " KB MEMORY INSTALLED. WEDGE LOADED.                                        "
@@ -388,7 +387,7 @@ RamMessage2:
 HelpMessage:
         .byte 0
 
-EmptyLine:        
+EmptyLine:
         .byte "                                                                                ", 0
 
 ; --------------------------------------------------------
@@ -416,7 +415,7 @@ StartCart:
         lda #$F0
         sta PgmKeyBuf+1
         jsr jmp_scrinit
-        jsr MyRamTas 
+        jsr MyRamTas
         jsr do_restor
         jsr jmp_scrinit
         lda #$A5
@@ -450,7 +449,7 @@ CheckCart:
 CheckCart1:
         rts
 
-BannerCart:        
+BannerCart:
         .byte "                  CARTRIDGE DETECTED AT $", 0
 BannerCart2:
         .byte "000                                   ", 0
@@ -479,5 +478,3 @@ BannerCart2:
 .ifdef ORG6000
 .res    ($8000-*), $FF
 .endif
-
-
