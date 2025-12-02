@@ -95,7 +95,6 @@ Do_Init:
         sta PgmKeyBuf+1
         jsr jmp_scrinit
         jsr MyRamTas
-        jsr Delay
         jsr do_restor
         jsr jmp_scrinit
         lda #$A5
@@ -326,25 +325,6 @@ LFAD8:
         lda     #>do_tape
         sta     TapeVec+1
         rts
-
-; --------------------------------------------------------
-; Wait for the VGA card to initialize
-; --------------------------------------------------------
-
-Delay:
-        lda #3
-        ldy #0
-        ldx #0
-Delay1:
-        nop
-        dex
-        bne Delay1
-        dey
-        bne Delay1
-        sec
-        sbc #1
-        bne Delay1
-        rts        
 
 ; --------------------------------------------------------
 ; RAM size messages
