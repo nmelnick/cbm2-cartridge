@@ -83,7 +83,6 @@ Do_MyInit:
 
 Do_InitW:
         jsr Do_MyInit
-        jsr SetKeys
         jmp $8003        
 
 Do_Init:
@@ -162,7 +161,6 @@ Init128l3:
         jsr $ff6f
         cli
         jsr Do_MyInit
-        jsr SetKeys
         lda #<InitW
         sta wstvec
         lda #>InitW
@@ -234,7 +232,6 @@ Init256l3:
         jsr $ff6f
         cli
         jsr Do_MyInit
-        jsr SetKeys
         lda #<InitW
         sta wstvec
         lda #>InitW
@@ -473,93 +470,10 @@ CheckCart:
 CheckCart1:
         rts
 
-        
 BannerCart:        
         .byte "                  CARTRIDGE DETECTED AT $", 0
 BannerCart2:
-        .byte "000, USE F18 TO START                 ", 0
-
-; --------------------------------------------------------
-; Function key assignment
-; --------------------------------------------------------
-SetKeys:
-.ifdef ORG2000
-        lda #8
-.else
-        lda #9
-.endif
-        sta $F0
-        lda #$0F
-        sta $F3
-        bne SetKeys1
-        lda #<Key6
-        ldx #>Key6
-        ldy #19
-        jsr SetKey
-SetKeys1:
-.ifdef ORG2000
-        jsr Check4000
-        bne SetKeys2
-        lda #<Key4
-        ldx #>Key4
-        ldy #18
-        jsr SetKey
-        jmp SetKeys3
-SetKeys2:
-.endif
-.ifndef ORG6000
-        jsr Check6000
-        bne SetKeys3
-        lda #<Key5
-        ldx #>Key5
-        ldy #18
-        jsr SetKey
-SetKeys3:
-.endif
-        lda #<Key1
-        ldx #>Key1
-        ldy #20
-        jsr SetKey
-        lda #<Key2
-        ldx #>Key2
-        ldy #11
-        jsr SetKey
-        lda #<Key3
-        ldx #>Key3
-        ldy #12
-        jsr SetKey
-        rts
-
-SetKey:
-        sta $F1
-        stx $F2
-        lda #$F0
-        jmp jmp_funkey
-
-.ifdef ORG2000
-Key1:   .byte "SYS8214", 13
-Key2:   .byte "SYS8217", 13
-Key3:   .byte "SYS8220", 13
-Key4:   .byte "SYS8226", 13
-Key5:   .byte "SYS8229", 13
-Key6:   .byte "SYS8223", 13
-.endif
-.ifdef ORG4000
-Key1:   .byte "SYS16406", 13
-Key2:   .byte "SYS16409", 13
-Key3:   .byte "SYS16412", 13
-Key4:   .byte "SYS16418", 13
-Key5:   .byte "SYS16421", 13
-Key6:   .byte "SYS16415", 13
-.endif
-.ifdef ORG6000
-Key1:   .byte "SYS24598", 13
-Key2:   .byte "SYS24601", 13
-Key3:   .byte "SYS24604", 13
-Key4:   .byte "SYS24610", 13
-Key5:   .byte "SYS24613", 13
-Key6:   .byte "SYS24607", 13
-.endif
+        .byte "000                                   ", 0
 
 .ifdef ORG2000
 .res    ($2900-*), $FF
