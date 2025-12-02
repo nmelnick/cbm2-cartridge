@@ -54,10 +54,6 @@ InitW:
 ; --------------------------------------------------------
         jmp do_restor
         jmp Do_MyInit
-        jmp InitMon
-        jmp StartSerial
-        jmp StartC2N232
-        jmp Bootstrap
         jmp Start4000
         jmp Start6000
 
@@ -88,7 +84,6 @@ Do_MyInit:
 Do_InitW:
         jsr Do_MyInit
         jsr SetKeys
-	jsr InitBreak
         jmp $8003        
 
 Do_Init:
@@ -175,7 +170,6 @@ Init128l3:
         jsr WedgeInstall
         lda #0
         sta BellMode
-	jsr InitBreak
         jmp $85c0
 
 ; --------------------------------------------------------
@@ -248,19 +242,8 @@ Init256l3:
         jsr WedgeInstall
         lda #0
         sta BellMode
-	jsr InitBreak
         jmp $85b8
 
-; --------------------------------------------------------
-; New break vector
-; --------------------------------------------------------
-InitBreak:
-	lda	#>Break
-	ldx	#<Break
-	stx	BRKVec
-	sta	BRKVec+1
-	rts
-        
 ; --------------------------------------------------------
 ; Startup banners
 ; --------------------------------------------------------
@@ -379,10 +362,9 @@ BasicBanner1:
         jmp $a3cf
 
 RamBanner:
-        jsr Check8088
         bne RamBanner1
-        lda #<Banner8088
-        ldx #>Banner8088
+        lda #<EmptyLine
+        ldx #>EmptyLine
         jsr BASICBanner        
 RamBanner1:
 .ifdef ORG2000
@@ -429,53 +411,7 @@ RamMessage2:
 HelpMessage:
         .byte 0
 
-
-; --------------------------------------------------------
-; CBMLINK binaries
-; --------------------------------------------------------
-CbmLinkSerial:
-        .incbin "cbmlink/serial.prg", 51
-CbmLinkC2N232:
-        .incbin "cbmlink/c2n232.prg", 51
-
-; --------------------------------------------------------
-; CBMLINK launch
-; --------------------------------------------------------
-StartSerial:
-        ldx #0
-StartSerial1:
-        lda CbmLinkSerial,x
-        sta $0400, x
-        lda CbmLinkSerial+256,x
-        sta $0500,x
-        inx
-        bne StartSerial1
-        jmp $0400
-        
-StartC2N232:
-        ldx #0
-StartC2N2321:
-        lda CbmLinkC2N232,x
-        sta $0400, x
-        lda CbmLinkC2N232+256,x
-        sta $0500,x
-        inx
-        bne StartC2N2321
-        jmp $0400
-
-; --------------------------------------------------------
-; Check co-processor board presence
-; --------------------------------------------------------
-Check8088:
-        lda #$00
-        sta $DB02
-        lda #$ff
-        sta $DB00
-        lda $DB00
-        cmp #$FF
-        rts
-
-Banner8088:        
+EmptyLine:        
         .byte "                                                                                ", 0
 
 ; --------------------------------------------------------
@@ -555,7 +491,6 @@ SetKeys:
         sta $F0
         lda #$0F
         sta $F3
-        jsr Check8088
         bne SetKeys1
         lda #<Key6
         ldx #>Key6
@@ -636,16 +571,10 @@ Key6:   .byte "SYS24607", 13
 .res    ($6900-*), $FF
 .endif
 
-.include "moni/moni.inc"
-.include "moni/diskio.inc"
-
 .include "iec/iec.inc"
 .include "iec/serbus.inc"
 
 .include "wedge/wedge.inc"
-
-.include "8088/bootstrap.asm"
-.include "8088/banner.asm"
 
 .ifdef ORG2000
 .res    ($4000-*), $FF
