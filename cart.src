@@ -44,36 +44,6 @@ InitW:
         .byte $00
 
 ; --------------------------------------------------------
-; IEC version marker
-; --------------------------------------------------------
-        .byte $C9, $C5, $C3, $32, $30
-
-; --------------------------------------------------------
-; Jump table
-; --------------------------------------------------------
-        jmp do_restor
-        jmp Do_MyInit
-        jmp Start4000
-        jmp Start6000
-
-RamMessage:
-        .byte "  0", 0
-        .byte " 64", 0
-        .byte "128", 0
-        .byte "192", 0
-        .byte "256", 0
-        .byte "320", 0
-        .byte "384", 0
-        .byte "448", 0
-        .byte "512", 0
-        .byte "576", 0
-        .byte "640", 0
-        .byte "704", 0
-        .byte "768", 0
-        .byte "832", 0
-        .byte "896", 0
-
-; --------------------------------------------------------
 ; Initialization
 ; --------------------------------------------------------
 Do_MyInit:
@@ -152,7 +122,7 @@ Init128l3:
         lda #<Init128Banner
         ldx #>Init128banner
         jsr BASICBanner
-        jsr RamBanner
+        jsr WedgeBanner
         jsr $8a2b
         ldx #$cc
         ldy #$bb
@@ -223,7 +193,7 @@ Init256l3:
         lda #<Init256Banner
         ldx #>Init256banner
         jsr BASICBanner
-        jsr RamBanner
+        jsr WedgeBanner
         jsr $8a12
         ldx #$39
         ldy #$bb
@@ -337,122 +307,13 @@ BASICBanner:
 BasicBanner1:
         jmp $a3cf
 
-RamBanner:
-        bne RamBanner1
-        lda #<EmptyLine
-        ldx #>EmptyLine
-        jsr BASICBanner
-RamBanner1:
-.ifdef ORG2000
-        jsr Check4000
-        beq Has4000
-.endif
-.ifndef ORG6000
-        jsr Check6000
-        bne RamBanner2
-        lda #$36
-        .byte $2c
-Has4000:
-        lda #$34
-        pha
-        lda #<BannerCart
-        ldx #>BannerCart
-        jsr BASICBanner
-        pla
-        jsr BSOUT
-        lda #<BannerCart2
-        ldx #>BannerCart2
-        jsr BASICBanner
-RamBanner2:
-.endif
-        lda #<HelpMessage
-        ldx #>HelpMessage
-        jsr BASICBanner
-        lda SysMemTop+2
-        asl a
-        asl a
-        clc
-        adc #<RamMessage
-        ldx #>RamMessage
-        jsr BASICBanner
-        lda #<RamMessage2
-        ldx #>RamMessage2
+WedgeBanner:
+        lda #<WedgeMessage
+        ldx #>WedgeMessage
         jmp BASICBanner
 
-RamMessage2:
-        .byte " KB MEMORY INSTALLED. WEDGE LOADED.                                        "
-        .byte 13
-        .byte 0
-
-HelpMessage:
-        .byte 0
-
-EmptyLine:
-        .byte "                                                                                ", 0
-
-; --------------------------------------------------------
-; Check cartridge presence
-; --------------------------------------------------------
-
-Start6000:
-        ldx #$60
-        lda $6006
-        bne StartCart
-Start4000:
-        ldx #$40
-        lda $4006
-StartCart:
-        stx wstvec+1
-        ldy #$00
-        sty wstvec
-        sei
-        cld
-        ldx #$FE
-        txs
-        and #$80
-        beq StartCart1
-        jsr do_ioinit
-        lda #$F0
-        sta PgmKeyBuf+1
-        jsr jmp_scrinit
-        jsr MyRamTas
-        jsr do_restor
-        jsr jmp_scrinit
-        lda #$A5
-        sta WstFlag
-StartCart1:
-        jmp (wstvec)
-
-Check6000:
-        lda $6009
-        cmp #$36
-        bne CheckCart1
-        ldx $6008
-        ldy $6007
-        lda $6006
-        and #$7F
-        jmp CheckCart
-Check4000:
-        lda $4009
-        cmp #$34
-        bne CheckCart1
-        ldx $4008
-        ldy $4007
-        lda $4006
-        and #$7F
-CheckCart:
-        cpx #$CD
-        bne CheckCart1
-        cpy #$C2
-        bne CheckCart1
-        cmp #$43
-CheckCart1:
-        rts
-
-BannerCart:
-        .byte "                  CARTRIDGE DETECTED AT $", 0
-BannerCart2:
-        .byte "000                                   ", 0
+WedgeMessage:
+        .byte " ** WEDGE LOADED", 17, 0
 
 .ifdef ORG2000
 .res    ($2900-*), $FF
