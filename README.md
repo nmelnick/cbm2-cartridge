@@ -2,7 +2,7 @@
 
 ## Fork
 
-This fork reduces the cbm2-cartridge build to only the wedge and IEC code.
+This fork reduces the cbm2-cartridge build to only the wedge.
 It retains the ability to load at one of three memory addresses, and still
 requires a write to a 2764 EPROM and included in a cartridge.
 
